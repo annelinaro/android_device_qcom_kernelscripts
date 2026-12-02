@@ -110,8 +110,12 @@ build_ext_modules()
 	set -x
 	for EXT_MOD in ${EXT_MODULES}; do
 		EXT_REL=$(realpath --relative-to=${ROOT_DIR}/${KERNEL_DIR} ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD})
+		EXT_TARGET=modules
+		if ! grep -q "^modules[: ]" ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD}/Makefile && ! grep -q "^%:" ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD}/Makefile; then
+			EXT_TARGET=
+		fi
 		(cd ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} && \
-		${MAKE_PATH}make KERNEL_SRC=${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${EXT_REL} ${CC_ARG} ${MAKE_ARGS} -j${NCORES} modules)
+		${MAKE_PATH}make KERNEL_SRC=${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${EXT_REL} ${CC_ARG} ${MAKE_ARGS} -j${NCORES} ${EXT_TARGET})
 		(cd ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} && \
 		${MAKE_PATH}make KERNEL_SRC=${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${EXT_REL} ${CC_ARG} INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH=${MODULES_STAGING_DIR} ${MAKE_ARGS} modules_install)
 	done
