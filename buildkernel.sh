@@ -109,7 +109,7 @@ build_ext_modules()
 	echo "Building external kernel modules"
 	set -x
 	for EXT_MOD in ${EXT_MODULES}; do
-		EXT_REL=$(realpath --relative-to=${ROOT_DIR}/${KERNEL_DIR} ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD})
+		EXT_REL=$(python3 -c "import os,sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))" ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} ${ROOT_DIR}/${KERNEL_DIR})
 		EXT_TARGET=modules
 		if ! grep -q "^modules[: ]" ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD}/Makefile && ! grep -q "^%:" ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD}/Makefile; then
 			EXT_TARGET=
