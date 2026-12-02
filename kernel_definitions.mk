@@ -307,6 +307,8 @@ define build-kernel
 	TARGET_PRODUCT=$(TARGET_BOARD_PLATFORM) \
 	DTS_VENDOR=$(TARGET_DTS_VENDOR) \
 	HAS_MODULES=$(MODULES) \
+	EXT_MODULE_ROOT=$(TARGET_KERNEL_EXT_MODULE_ROOT) \
+	EXT_MODULES="$(TARGET_KERNEL_EXT_MODULES)" \
 	device/qcom/kernelscripts/buildkernel.sh \
 	$(cc) \
 	$(real_cc) \

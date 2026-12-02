@@ -102,6 +102,21 @@ build_kernel()
 	set +x
 }
 
+
+build_ext_modules()
+{
+	echo "======================"
+	echo "Building external kernel modules"
+	set -x
+	for EXT_MOD in ${EXT_MODULES}; do
+		(cd ${OUT_DIR} && \
+		${MAKE_PATH}make -C ${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} ${CC_ARG} ${MAKE_ARGS} -j${NCORES} modules)
+		(cd ${OUT_DIR} && \
+		${MAKE_PATH}make -C ${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} ${CC_ARG} INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH=${MODULES_STAGING_DIR} ${MAKE_ARGS} modules_install)
+	done
+	set +x
+}
+
 # Modules Install
 modules_install()
 {
@@ -419,6 +434,9 @@ else
 	build_kernel
 	if ${HAS_MODULES}; then
 		modules_install
+		if [ -n "${EXT_MODULES}" ]; then
+			build_ext_modules
+		fi
 	fi
 	copy_all_to_prebuilt ${KERNEL_BINS}
         if ${HAS_MODULES}; then
