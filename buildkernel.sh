@@ -109,10 +109,11 @@ build_ext_modules()
 	echo "Building external kernel modules"
 	set -x
 	for EXT_MOD in ${EXT_MODULES}; do
-		(cd ${OUT_DIR} && \
-		${MAKE_PATH}make -C ${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} ${CC_ARG} ${MAKE_ARGS} -j${NCORES} modules)
-		(cd ${OUT_DIR} && \
-		${MAKE_PATH}make -C ${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} ${CC_ARG} INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH=${MODULES_STAGING_DIR} ${MAKE_ARGS} modules_install)
+		EXT_REL=$(realpath --relative-to=${ROOT_DIR}/${KERNEL_DIR} ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD})
+		(cd ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} && \
+		${MAKE_PATH}make KERNEL_SRC=${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${EXT_REL} ${CC_ARG} ${MAKE_ARGS} -j${NCORES} modules)
+		(cd ${ROOT_DIR}/${EXT_MODULE_ROOT}/${EXT_MOD} && \
+		${MAKE_PATH}make KERNEL_SRC=${ROOT_DIR}/${KERNEL_DIR} O=${OUT_DIR} M=${EXT_REL} ${CC_ARG} INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH=${MODULES_STAGING_DIR} ${MAKE_ARGS} modules_install)
 	done
 	set +x
 }
